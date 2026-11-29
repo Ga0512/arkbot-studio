@@ -1,0 +1,8 @@
+{
+  "upstream": "https://github.com/ahujasid/mcp-for-blender",
+  "source": "Previously tested, unmodified local Blender MCP addon snapshot; upstream commit not recorded by original installer.",
+  "sha256": "35e5f317b932d15b485a37d914f7c9d7b527c7ea527f526569c1c111e5f39a05",
+  "date": "2026-11-23",
+  "license": "MIT",
+  "purpose": "Blender MCP server; external asset/model features are disabled by the job bootstrap."
+}

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import {authenticatedDemoFetch,redactCloudError} from './test-hybrid-cloud.mjs';
+const fake='hf_NotARealTokenForOfflineTests';let called=0;
+const fetcher=authenticatedDemoFetch(fake,async(input,options)=>{called++;assert.equal(options.headers.get('Authorization'),'Bearer '+fake);assert.equal(options.headers.get('X-HF-Authorization'),'Bearer '+fake);assert.equal(options.redirect,'error');return {ok:true};});
+await fetcher('https://huggingface.co/api/whoami-v2');await fetcher('https://ruicheng-moge-2.hf.space/gradio_api/call/run');
+await assert.rejects(fetcher('https://other.example/file'),/official Hugging Face/);assert.equal(called,2);
+assert.equal(redactCloudError('Token '+fake+' rejected',fake),'Token [redacted] rejected');
+const powershell=await fs.readFile(new URL('./test-hybrid-cloud.ps1',import.meta.url),'utf8');assert.match(powershell,/-AsSecureString/);assert.match(powershell,/ZeroFreeBSTR/);assert.ok(!powershell.includes('$env:HF_TOKEN'));
+console.log('PASS: hidden token entry, exact-origin authentication, redirect refusal and token redaction. Offline only; no credentials or inference used.');

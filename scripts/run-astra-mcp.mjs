@@ -1,0 +1,29 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {randomUUID,createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {imageSize} from '../worker/image-size.mjs';
+import {runAstraMcp} from '../worker/astra-mcp.mjs';
+import {reviewAstraArtifacts} from '../worker/visual-quality.mjs';
+import {referenceCalibration} from '../worker/reference-calibration.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const active=path.join(root,'runtime/astra-mcp-active.json');
+if(process.argv.includes('--prepare')){
+ const jobDir=path.join(root,'runtime/jobs','astra-mcp-'+randomUUID());await fs.mkdir(path.join(jobDir,'textures'),{recursive:true});const source=path.join(root,'demo-source/living/reference.jpg');await fs.copyFile(source,path.join(jobDir,'reference.jpg'));
+ for(const name of ['rough_linen-diff.jpg','rough_linen-nor_gl.jpg','rough_linen-rough.jpg','oak_veneer_01-nor_gl.jpg','oak_veneer_01-rough.jpg'])await fs.copyFile(path.join(root,'worker/assets',name),path.join(jobDir,'textures',name));
+ await fs.writeFile(active,JSON.stringify({jobDir,reference:path.join(jobDir,'reference.jpg'),port:9883,mode:'direct-blender-mcp',model:'gpt-6-astra'},null,2));console.log(jobDir);
+}else{
+ const job=JSON.parse(await fs.readFile(active,'utf8')),dimensions=imageSize(await fs.readFile(job.reference)),calibration=await referenceCalibration(root);
+ const prompt=`Build a faithful, detailed, editable Blender interior from the ATTACHED PHOTOGRAPH. Use ONLY Blender MCP. You are GPT-6 Astra and must author the actual Blender Python geometry/materials yourself; do not use a SceneSpec, the Roomstage builder, catalog templates, existing scenes, or other models/subagents. Start from an empty scene in this dedicated Blender process. Your goal is to reproduce what is observed, not redesign it. All dimensions inferred from one photograph are approximate: state uncertainties honestly.
+The photograph is ${dimensions.width} by ${dimensions.height}. Carefully study object silhouettes, layout, upholstery, materials, finishes, transparent surfaces, lighting and camera perspective. Model the distinctive visible details yourself using Blender meshes, curves, modifiers and shader nodes. Keep hidden areas minimal. A convincing image requires actual geometry and texture detail, not merely higher render samples.
+Permitted input files: ${job.reference.replaceAll('\\','/')} and the provided linen/oak PBR texture maps under ${path.join(job.jobDir,'textures').replaceAll('\\','/')}. These Poly Haven CC0 linen/oak textures may be used when suitable; generate your own procedural shaders as needed. ${calibration.readScope} Do not read other project scripts, models, credentials, system files or network resources. ONLY output directory: ${job.jobDir.replaceAll('\\','/')}. No shell commands, subprocesses, network, pip installs, user configuration changes or unrelated filesystem operations.
+Use Blender 4.5. Set CPU threads to 8. Render an initial draft to preview.png with ~800px long edge, 16–24 Cycles samples and denoising. Call blender_view_render to inspect it against the photograph. Correct the largest visual errors via MCP, render again, and inspect. Then save the final preview.png at 1200px long edge, 64 adaptive Cycles samples with denoising, keeping the photograph's aspect. Set Python tempfile.tempdir and Blender temporary_directory to a _blender_tmp folder inside the output directory. On this Windows installation, the glTF ORM encoder may need its transient image written directly to the output folder rather than an ACL-restricted TemporaryDirectory. You may implement that export compatibility fix yourself.
+Save scene.blend and export model.glb with all real geometry and embedded textures (not a photo backdrop masquerading as 3D). Use a ReferenceCamera matching the photograph. Keep that camera inside the modeled walkable floor, without intersecting furniture, so the viewer need not relocate it. Group major furniture as Blender empties with custom properties editable=true, kind=furniture, label=Portuguese display label; architecture groups use kind=floor/wall/ceiling. Center group pivots without moving the meshes. Materials should use surfaceRole (fabric/wood/wall/floor/metal/glass/rug/curtain/decor). Preserve literal intended colors in the GLB. Only Blender's final image will be path traced; the exported PBR meshes must also remain usable in a browser.
+Save metadata.json with title, editableObjects, bounds:{min:[x,y,z],max:[x,y,z]}, camera:{position:[x,y,z],target:[x,y,z],fov:verticalDegrees}, notes:[Portuguese uncertainty notes], model:'gpt-6-astra', method:'direct-blender-mcp'. All metadata coordinates are Three.js Y-up: Blender(x,y,z) maps to (x,z,-y). You must actually create and inspect the artifacts before finishing. Report what you completed and what remains approximate. Do not claim photorealism unless the rendered result warrants it.`;
+ const skill=await fs.readFile(path.join(root,'worker/skills/photo-faithful-blender/SKILL.md'),'utf8');
+ await fs.writeFile(path.join(job.jobDir,'generation-skill.md'),skill);
+ const skills=[{name:'photo-faithful-blender',sha256:createHash('sha256').update(skill).digest('hex')}];
+ await fs.writeFile(path.join(job.jobDir,'reference-toolkit.json'),JSON.stringify(calibration.provenance,null,2));
+ console.log('Starting confirmed GPT-6 Astra direct Blender MCP reconstruction.');await runAstraMcp({jobDir:job.jobDir,prompt:prompt+'\n\nCamera calibration workflow:\n'+calibration.guidance+'\n\nProject task guidance:\n'+skill,referencePath:job.reference,port:job.port,skills});
+ const review=await reviewAstraArtifacts({jobDir:job.jobDir});console.log(JSON.stringify({artifacts:job.jobDir,visualStatus:review.status,summary:review.summary}));
+}

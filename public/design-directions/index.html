@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex"><title>ArkBot · Design directions</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/design-directions/review.css">
+</head>
+<body>
+  <header class="review-header"><a href="/" class="review-brand">ArkBot<span>Design directions</span></a><a href="/">Open current site</a></header>
+  <main>
+    <section class="review-intro"><div><h1>Three ways forward.</h1><p>Two neutral colors. One accent. The same ArkBot, with three different first impressions.</p></div><p class="review-note">Homepage concepts for review.<br>The current homepage is unchanged.</p></section>
+    <section class="review-controls" aria-label="Design preview controls">
+      <div class="directions" role="group" aria-label="Choose a design direction">
+        <button data-direction="canvas" aria-pressed="true"><span class="direction-dot canvas-dot"></span>Canvas<span class="choice-description">Clear and conversational</span></button>
+        <button data-direction="studio" aria-pressed="false"><span class="direction-dot studio-dot"></span>Studio<span class="choice-description">Focused on the property</span></button>
+        <button data-direction="gallery" aria-pressed="false"><span class="direction-dot gallery-dot"></span>Gallery<span class="choice-description">Expressive and visual</span></button>
+      </div>
+      <div class="devices" role="group" aria-label="Preview width"><button data-device="desktop" aria-pressed="true">Desktop</button><button data-device="mobile" aria-pressed="false">Mobile</button></div>
+    </section>
+    <section class="palette-panel" aria-label="Selected palette"><div><strong id="direction-name">Canvas</strong><span id="direction-description">A quiet, centered hero with the product in focus.</span></div><div id="palette" class="swatches"></div><a id="open-concept" href="/design-directions/concept.html?direction=canvas" target="_blank" rel="noopener">Open full preview</a></section>
+    <div class="preview-stage" data-device="desktop"><iframe id="concept-frame" title="Canvas homepage concept" src="/design-directions/concept.html?direction=canvas"></iframe></div>
+    <footer class="review-footer"><p>Try the layouts, reference toggle and typing animation. Preview conversations do not submit AI requests.</p><p>Research: <a href="https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md" target="_blank" rel="noopener">frontend-design skill</a> · <a href="https://developers.openai.com/plugins/concepts/ui-guidelines" target="_blank" rel="noopener">OpenAI UI guidelines</a> · <a href="https://github.com/openai/apps-sdk-ui" target="_blank" rel="noopener">Apps SDK UI</a></p></footer>
+  </main>
+  <script type="module" src="/design-directions/review.js"></script>
+</body>
+</html>

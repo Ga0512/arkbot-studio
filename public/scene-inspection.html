@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ArkBot · Scene inspection</title>
+  <link rel="stylesheet" href="/scene-inspection.css">
+  <script type="importmap">{"imports":{"three":"/vendor/build/three.module.js","three/addons/":"/vendor/examples/jsm/"}}</script>
+</head>
+<body>
+  <main class="inspector" aria-label="Read-only scene comparison">
+    <header class="toolbar">
+      <div class="representations" role="group" aria-label="View representation">
+        <button type="button" data-view="blender" aria-pressed="true">Blender</button>
+        <button type="button" data-view="ply" aria-pressed="false">Point cloud</button>
+        <button type="button" data-view="splats" aria-pressed="false">Gaussian splats</button>
+        <button type="button" data-view="overlay" aria-pressed="false">Overlay</button>
+      </div>
+      <button id="reset" type="button" title="Return to the original photo camera">Photo angle</button>
+    </header>
+    <section id="viewport" aria-label="Interactive 3D view">
+      <p id="loading" class="loading" role="status">Loading scene…</p>
+      <div class="navigation" role="group" aria-label="Navigation mode">
+        <button type="button" id="orbit" aria-pressed="true">Orbit</button>
+        <button type="button" id="walk" aria-pressed="false">Walk</button>
+      </div>
+      <div id="touch-walk" class="touch-walk" hidden aria-label="Touch walking controls">
+        <button type="button" data-key="KeyW" aria-label="Move forward">↑</button>
+        <div><button type="button" data-key="KeyA" aria-label="Move left">←</button><button type="button" data-key="KeyS" aria-label="Move backward">↓</button><button type="button" data-key="KeyD" aria-label="Move right">→</button></div>
+      </div>
+    </section>
+    <footer>
+      <div class="settings">
+        <label id="overlay-setting" hidden>Overlay <select id="overlay-source"><option value="ply">Point cloud</option><option value="splats">Gaussian splats</option></select></label>
+        <label id="size-setting" hidden>Point size <input id="point-size" type="range" min="0.5" max="5" value="1.5" step="0.25"></label>
+        <label id="quality-setting" hidden>Splats <select id="splat-quality"><option value="mobile">Light · 200k</option><option value="full">Full detail</option></select></label>
+        <span id="status" role="status" aria-live="polite"></span>
+      </div>
+      <p id="hint">Drag to orbit. Scroll or pinch to zoom. WASD and arrow keys to move.</p>
+      <p id="limitation">Read-only inspection. Depth and alignment are estimated from one photograph. Gaussian splats initialize the existing points; they are not an optimized multi-view 3DGS scan. Hidden surfaces are unobserved.</p>
+    </footer>
+  </main>
+  <script type="module" src="/scene-inspection.js"></script>
+</body>
+</html>

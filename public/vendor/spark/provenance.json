@@ -1,0 +1,11 @@
+{
+  "name": "@sparkjsdev/spark",
+  "version": "0.1.10",
+  "license": "MIT",
+  "repository": "https://github.com/sparkjsdev/spark",
+  "source": "https://sparkjs.dev/releases/spark/0.1.10/spark.module.js",
+  "sha256": "e2841904c3facdf2ab5177b13b4827cdc72118cb8b613673ca08d8e983c5bf9d",
+  "licenseSource": "https://raw.githubusercontent.com/sparkjsdev/spark/v0.1.10/LICENSE",
+  "licenseSha256": "51829693e5dccd9ca1daa093991faac3aaa93238eb8fd5f5cb4130af85791d64",
+  "notes": "Official unmodified ESM build. Three.js 0.178.0 is supplied by ArkBot's existing import map."
+}

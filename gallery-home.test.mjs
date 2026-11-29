@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {spaceNameFromUrl,carrySpaceName,mountGalleryHome} from './public/gallery-home.js';
+import {exampleEmbed} from './public/gallery-explore.js';
+
+const origin='https://arkbot.example';
+assert.equal(spaceNameFromUrl(origin+'/new?name=%20Living%00%0Aroom%20'),'Livingroom');
+assert.equal(spaceNameFromUrl(origin+'/new?name='+('x'.repeat(130))).length,100);
+assert.equal(carrySpaceName('/new?mode=api',origin+'/new'),'/new?mode=api');
+const destination=new URL(carrySpaceName('/new?mode=api',origin+'/?name=Living%20%26%20dining'));
+assert.equal(destination.searchParams.get('mode'),'api');
+assert.equal(destination.searchParams.get('name'),'Living & dining');
+const pro=new URL(carrySpaceName('http://127.0.0.1:3004/new',destination.href));
+assert.equal(pro.origin,'http://127.0.0.1:3004');assert.equal(pro.searchParams.get('name'),'Living & dining');
+
+const elements=new Map();
+const element=id=>{if(!elements.has(id))elements.set(id,{setAttribute(name,value){this[name]=value;},focus(){this.focused=true;},select(){this.selected=true;}});return elements.get(id);};
+const buttons=['model','reference'].map(view=>({dataset:{galleryView:view},setAttribute(name,value){this[name]=value;}}));
+globalThis.location={origin:'https://arkbot.example'};
+globalThis.document={getElementById:element,querySelectorAll:()=>buttons};
+const app={};let resolveGallery,botInput;
+const pending=mountGalleryHome({app,header:'<header></header>',footer:'<footer></footer>',pageBot:(_,input)=>{botInput=input;},escape:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'),api:()=>new Promise(resolve=>{resolveGallery=resolve;})});
+assert.match(app.innerHTML,/<form action="\/new" method="get">/);
+assert.equal(botInput,element('gallery-space-name'));
+buttons[1].onclick();
+resolveGallery({demos:[{id:'owner-reviewed-living',title:'<script>test</script>',model:'/hero.glb',thumbnail:'/model.png',reference:'/photo.jpg',publishable:true,showcaseApproved:true},{id:'contemporary-living',title:'Contemporary living',model:'/living.glb',thumbnail:'/living-model.png',reference:'/living-photo.jpg',photoAuthor:'Test author',sourceURL:'https://www.pexels.com/photo/1571460/'},{id:'warm-bedroom',title:'Bedroom',model:'/bed.glb',thumbnail:'/bed-model.png',reference:'/bed-photo.jpg',photoAuthor:'Second author',sourceURL:'https://www.pexels.com/photo/164595/'}]});
+await pending;
+assert.equal(element('gallery-room-image').src,'/photo.jpg','loading examples preserves a reference selected while the request was pending');
+assert.equal(buttons[1]['aria-pressed'],'true');
+assert.equal(element('gallery-image-title').textContent,'<script>test</script>');
+assert.ok(!element('gallery-examples').innerHTML.includes('<script>'));
+buttons[0].onclick();assert.equal(element('gallery-room-image').src,'/model.png');
+assert.ok(!app.innerHTML.includes('<iframe'),'3D resources do not load until the visitor enters the tour');
+element('gallery-compare-room').value='warm-bedroom';element('gallery-compare-room').onchange();
+assert.equal(element('gallery-compare-photo').src,'/bed-photo.jpg');assert.equal(element('gallery-compare-model').src,'/bed-model.png');assert.equal(element('gallery-compare-link').href,'/demo/warm-bedroom');
+assert.equal(element('gallery-photo-credit').textContent,'Photo: Second author / Pexels');
+element('gallery-audience-design').onclick();assert.equal(element('gallery-audience-property')['aria-pressed'],'false');assert.equal(element('gallery-audience-design')['aria-pressed'],'true');assert.equal(element('gallery-audience-image').src,'/bed-model.png');
+element('gallery-guide-plan').onclick();assert.equal(element('gallery-guide-photos')['aria-pressed'],'false');assert.match(element('gallery-guide-content').innerHTML,/entire plan visible/);
+element('gallery-load-tour').onclick();assert.match(element('gallery-tour-stage').innerHTML,/src="\/embed\/demo\/contemporary-living"/);assert.ok(!element('gallery-tour-stage').innerHTML.includes('/studio/'));
+assert.equal(element('gallery-embed-code').value,exampleEmbed(origin));assert.match(exampleEmbed(origin),/src="https:\/\/arkbot.example\/embed\/demo\/contemporary-living"/);
+const navigatorDescriptor=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+try{Object.defineProperty(globalThis,'navigator',{configurable:true,value:{clipboard:{writeText:async()=>{throw Error('Clipboard blocked');}}}});await element('gallery-copy-embed').onclick();assert.equal(element('gallery-embed-code').selected,true);assert.match(element('gallery-copy-status').textContent,/Copy command/);}finally{if(navigatorDescriptor)Object.defineProperty(globalThis,'navigator',navigatorDescriptor);else delete globalThis.navigator;}
+delete globalThis.document;delete globalThis.location;
+console.log('PASS: creation naming, bounded input, mascot, comparison loading race, escaped gallery content, room comparison/credits, audience and reference guides, opt-in read-only embed and clipboard fallback. No model calls.');

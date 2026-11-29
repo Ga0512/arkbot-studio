@@ -1,0 +1,30 @@
+{
+  "purpose": "Licensed curated editor demonstrations. These scenes are not ArkBot AI reconstruction results.",
+  "verifiedAt": "2026-11-24",
+  "sources": [
+    {
+      "id": "barcelona-pavilion",
+      "title": "Barcelona Pavilion",
+      "author": "eMirage",
+      "license": "CC-BY (see source)",
+      "licenseUrl": "https://www.blender.org/download/demo-files/",
+      "sourceUrl": "https://www.blender.org/download/demo-files/",
+      "downloadUrl": "https://download.blender.org/demo/test/pabellon_barcelona_v1.scene_.zip",
+      "sourceKind": "library",
+      "credit": "Barcelona Pavilion by eMirage, via Blender demo files. CC-BY; license version is not specified by the official listing or archive.",
+      "changes": "Imported into current Blender, converted older shaders to glTF-compatible materials, removed the tree scatter emitter from browser export, rendered a new preview and exported editable GLB geometry."
+    },
+    {
+      "id": "classroom",
+      "title": "Classroom",
+      "author": "Christophe Seux",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.blender.org/download/demo-files/",
+      "downloadUrl": "https://download.blender.org/demo/test/classroom.zip",
+      "sourceKind": "library",
+      "credit": "Classroom by Christophe Seux, via Blender demo files. Listed as CC0 by the official Blender demo catalog; archive ReadMe confirms the author.",
+      "changes": "Imported into current Blender, realized authored furniture instances, adapted older shaders for browser delivery, rendered a new preview and exported editable GLB geometry."
+    }
+  ]
+}

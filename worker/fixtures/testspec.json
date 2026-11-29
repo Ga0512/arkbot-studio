@@ -1,0 +1,382 @@
+{
+  "title": "Builder contract fixture — all furniture types",
+  "notes": [
+    "Synthetic validation scene, not a customer reconstruction."
+  ],
+  "materials": [
+    {
+      "id": "wall",
+      "label": "Parede",
+      "color": "#C9C6BB",
+      "roughness": 0.85,
+      "role": "wall",
+      "texture": "plaster"
+    },
+    {
+      "id": "oak",
+      "label": "Madeira",
+      "color": "#99714C",
+      "roughness": 0.6,
+      "role": "wood",
+      "texture": "wood"
+    },
+    {
+      "id": "linen",
+      "label": "Linho",
+      "color": "#CAC3B4",
+      "roughness": 0.9,
+      "role": "fabric",
+      "texture": "fabric"
+    },
+    {
+      "id": "green",
+      "label": "Verde",
+      "color": "#46624C",
+      "roughness": 0.9,
+      "role": "accentGreen",
+      "texture": "none"
+    },
+    {
+      "id": "black",
+      "label": "Grafite",
+      "color": "#151A1C",
+      "roughness": 0.25,
+      "role": "decor",
+      "texture": "none"
+    },
+    {
+      "id": "white",
+      "label": "Branco",
+      "color": "#E4E1D9",
+      "roughness": 0.8,
+      "role": "curtain",
+      "texture": "none"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "room",
+      "name": "Sala de teste",
+      "polygon": [
+        [
+          -4,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          -8
+        ],
+        [
+          -4,
+          -8
+        ]
+      ],
+      "height": 3.1,
+      "floorMaterial": "oak",
+      "wallMaterial": "wall"
+    }
+  ],
+  "walls": [
+    {
+      "id": "rear_wall",
+      "start": [
+        -4,
+        -8
+      ],
+      "end": [
+        4,
+        -8
+      ],
+      "height": 3.1,
+      "thickness": 0.15,
+      "material": "wall",
+      "openings": [
+        {
+          "type": "window",
+          "offset": 2,
+          "width": 3,
+          "height": 1.6,
+          "bottom": 0.9
+        }
+      ]
+    },
+    {
+      "id": "left_wall",
+      "start": [
+        -4,
+        0
+      ],
+      "end": [
+        -4,
+        -8
+      ],
+      "height": 3.1,
+      "thickness": 0.15,
+      "material": "wall",
+      "openings": [
+        {
+          "type": "door",
+          "offset": 0.6,
+          "width": 1,
+          "height": 2.2,
+          "bottom": 0
+        }
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "id": "test_sofa",
+      "name": "Test sofa",
+      "type": "sofa",
+      "position": [
+        -1.5,
+        0.55,
+        -4
+      ],
+      "size": [
+        2.5,
+        1.1,
+        1.05
+      ],
+      "rotation": 0,
+      "material": "linen",
+      "secondaryMaterial": "oak",
+      "style": "straight",
+      "seats": 3,
+      "pillows": [
+        "#496953",
+        "#B25B42"
+      ]
+    },
+    {
+      "id": "test_bed",
+      "name": "Test bed",
+      "type": "bed",
+      "position": [
+        2.1,
+        0.7,
+        -6
+      ],
+      "size": [
+        1.8,
+        1.4,
+        2.25
+      ],
+      "rotation": 0,
+      "material": "linen",
+      "secondaryMaterial": "oak",
+      "style": "straight",
+      "seats": 2,
+      "pillows": [
+        "#B25B42"
+      ]
+    },
+    {
+      "id": "test_table",
+      "name": "Test table",
+      "type": "table",
+      "position": [
+        -1.2,
+        0.32,
+        -2.3
+      ],
+      "size": [
+        1.15,
+        0.64,
+        1.0
+      ],
+      "rotation": 0,
+      "material": "oak",
+      "secondaryMaterial": "black",
+      "style": "round",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_chair",
+      "name": "Test chair",
+      "type": "chair",
+      "position": [
+        0.6,
+        0.5,
+        -3
+      ],
+      "size": [
+        0.65,
+        1,
+        0.65
+      ],
+      "rotation": 0,
+      "material": "green",
+      "secondaryMaterial": "oak",
+      "style": "rounded",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_cabinet",
+      "name": "Test cabinet",
+      "type": "cabinet",
+      "position": [
+        -2.6,
+        0.42,
+        -7.5
+      ],
+      "size": [
+        2.2,
+        0.84,
+        0.55
+      ],
+      "rotation": 0,
+      "material": "white",
+      "secondaryMaterial": "oak",
+      "style": "plain",
+      "seats": 3,
+      "pillows": []
+    },
+    {
+      "id": "test_tv",
+      "name": "Test tv",
+      "type": "tv",
+      "position": [
+        -2.6,
+        1.45,
+        -7.6
+      ],
+      "size": [
+        1.45,
+        0.85,
+        0.07
+      ],
+      "rotation": 0,
+      "material": "black",
+      "secondaryMaterial": "oak",
+      "style": "plain",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_rug",
+      "name": "Test rug",
+      "type": "rug",
+      "position": [
+        -1.3,
+        0.0025,
+        -3.0
+      ],
+      "size": [
+        3,
+        0.005,
+        2.8
+      ],
+      "rotation": 0,
+      "material": "linen",
+      "secondaryMaterial": "linen",
+      "style": "plain",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_plant",
+      "name": "Test plant",
+      "type": "plant",
+      "position": [
+        3.2,
+        0.75,
+        -2.6
+      ],
+      "size": [
+        0.8,
+        1.5,
+        0.8
+      ],
+      "rotation": 0,
+      "material": "green",
+      "secondaryMaterial": "oak",
+      "style": "round",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_curtain",
+      "name": "Test curtain",
+      "type": "curtain",
+      "position": [
+        -0.5,
+        1.65,
+        -7.85
+      ],
+      "size": [
+        2.9,
+        2.8,
+        0.14
+      ],
+      "rotation": 0,
+      "material": "white",
+      "secondaryMaterial": "white",
+      "style": "plain",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_box",
+      "name": "Test box",
+      "type": "box",
+      "position": [
+        -1.2,
+        0.74,
+        -2.3
+      ],
+      "size": [
+        0.36,
+        0.2,
+        0.25
+      ],
+      "rotation": 0,
+      "material": "white",
+      "secondaryMaterial": "oak",
+      "style": "plain",
+      "seats": 1,
+      "pillows": []
+    },
+    {
+      "id": "test_lamp",
+      "name": "Test lamp",
+      "type": "lamp",
+      "position": [
+        -3.3,
+        0.9,
+        -4.8
+      ],
+      "size": [
+        0.5,
+        1.8,
+        0.5
+      ],
+      "rotation": 0,
+      "material": "white",
+      "secondaryMaterial": "black",
+      "style": "round",
+      "seats": 1,
+      "pillows": []
+    }
+  ],
+  "camera": {
+    "position": [
+      0,
+      1.8,
+      1.1
+    ],
+    "target": [
+      0,
+      0.95,
+      -4.4
+    ],
+    "fov": 62
+  }
+}

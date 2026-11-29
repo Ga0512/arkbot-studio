@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {imageSize} from './worker/image-size.mjs';
+const png=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(png);png.writeUInt32BE(1200,16);png.writeUInt32BE(900,20);assert.deepEqual(imageSize(png),{width:1200,height:900,aspect:4/3});
+const jpeg=Buffer.from([255,216,255,192,0,11,8,3,132,4,176,1,1,17,0,255,217]);assert.equal(imageSize(jpeg).aspect,4/3);
+const exif=Buffer.alloc(36);exif[0]=255;exif[1]=225;exif.writeUInt16BE(34,2);exif.write('Exif\0\0',4,'ascii');exif.write('II',10);exif.writeUInt16LE(42,12);exif.writeUInt32LE(8,14);exif.writeUInt16LE(1,18);exif.writeUInt16LE(274,20);exif.writeUInt16LE(3,22);exif.writeUInt32LE(1,24);exif.writeUInt16LE(6,28);assert.deepEqual(imageSize(Buffer.concat([jpeg.subarray(0,2),exif,jpeg.subarray(2)])),{width:900,height:1200,aspect:.75});
+const webp=Buffer.alloc(30);webp.write('RIFF');webp.write('WEBP',8);webp.write('VP8X',12);webp.writeUIntLE(1199,24,3);webp.writeUIntLE(899,27,3);assert.equal(imageSize(webp).aspect,4/3);assert.equal(imageSize(Buffer.alloc(10)),null);assert.equal(imageSize(jpeg.subarray(0,8)),null);console.log('PASS: reference image aspect for PNG, JPEG, EXIF portrait orientation and WebP; malformed headers ignored.');

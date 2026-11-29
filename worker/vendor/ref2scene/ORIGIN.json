@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/starryark/ref2scene",
+  "commit": "eed01e68529760a8db389d053c9df8744f5c17ba",
+  "license": "MIT",
+  "files": [
+    {
+      "file": "r2s/__init__.py",
+      "blobSha": "f9a2f187805bc2f3aeb163ad7d5667084e19291b"
+    },
+    {
+      "file": "r2s/camera.py",
+      "blobSha": "bc3b9b2180502c53aa90e074ea3de34085268131"
+    },
+    {
+      "file": "r2s/project.py",
+      "blobSha": "c83294dbfc652544f2b647c702ffe8d0d9891c05"
+    },
+    {
+      "file": "r2s/report.py",
+      "blobSha": "cb02df764bb333097a081c2c1bbb04e2e830285a"
+    },
+    {
+      "file": "docs/CAMERA.md",
+      "blobSha": "67a0c1966124dc8efa005d24022e0a9566701d76"
+    }
+  ],
+  "changes": "None; camera helper only. No image/3D generator adapters or scene templates included."
+}

@@ -1,0 +1,37 @@
+/* Readable controls and resilient layouts for the public beta. */
+.site-nav,.text-link,button,a.button,.small-button{font-size:14px}
+.hero-copy>p,.section-heading>p,.step p,.use-case p,.faq p,.note-card p,.note-card li,.page-heading p{font-size:16px;line-height:1.75}
+.tiny,.hero-note,.eyebrow,.scene-chip,.demo-meta p,.hero-caption span,.case-number,.site-footer,.tag{font-size:13px}
+.demo-meta h3,.hero-caption strong,.hero-caption a,.field-label,.sidebar-label,.share-card p,.share-card button,.share-card #share-settings{font-size:14px}
+input.text-input,select,textarea{font-size:16px;min-height:44px}
+.studio-sidebar .tiny,.studio-footnote,.viewer-bottom span{font-size:12px}
+.studio-sidebar .field-label,.studio-sidebar select,.studio-sidebar button,.studio-header .header-actions button{font-size:14px}
+.studio-sidebar input[type=color]{min-height:40px}
+.property-field input[type=text],.property-field input[type=tel]{font-size:16px;min-height:44px}
+.property-contact-option,.property-contact{font-size:14px}
+.property-hint,.property-status,.property-code,.property-agent,.share-visibility-help{font-size:13px}
+.share-visibility-state,.share-visibility-controls button{font-size:14px}
+.viewer-tools .tool-group{gap:5px}
+.viewer-tools button{font-size:13px;min-height:38px;padding:8px 10px}
+.touch-pad button{min-width:44px;min-height:44px}
+.connection-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.connection-actions[hidden]{display:none}
+.connection-actions a{font-size:14px}
+.form-message{font-size:14px;line-height:1.6}
+.viewer-help{max-width:540px}
+.viewer-help p{font-size:16px;line-height:1.7;margin:16px 0}
+.viewer-help kbd{font:inherit;font-size:14px;background:#edf0e9;padding:3px 7px;border:1px solid #d4dacf;border-radius:4px;white-space:nowrap}
+.viewer-help .dialog-head h2{font-size:26px}
+.scene-fallback{display:grid;gap:20px;max-width:800px;margin:40px auto;padding:24px}
+.scene-fallback img{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#e7e9df}
+.scene-fallback p{line-height:1.7}
+.scene-fallback .connection-actions{margin:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #49745b;outline-offset:3px}
+@media(max-width:800px){.site-nav .button{font-size:14px}.hero-actions{flex-wrap:wrap}.hero-caption{flex-wrap:wrap}.hero-caption span{max-width:none}.proof-line,.section-heading>p{font-size:14px}}
+@media(max-width:600px){.hero-copy>p,.step p,.use-case p{font-size:16px}.hero-note,.demo-photo .scene-chip{font-size:12px}.studio-header .header-actions button{font-size:12px;min-height:40px}.studio-title{font-size:13px}.studio-sidebar{grid-template-columns:minmax(0,1fr)}.studio-sidebar .sidebar-section{grid-column:1}.viewer-tools button{font-size:12px;padding:7px 9px;min-height:36px}.viewer-tools .tool-group{max-height:152px;overflow-y:auto;overscroll-behavior:contain}.studio-main{min-height:500px}.scene-fallback{margin:16px auto;padding:20px}.viewer-help{max-width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media(max-width:600px){.studio-sidebar select{font-size:16px}.hero-actions .text-link{line-height:1.6}.hero-caption a{white-space:normal}.property-form .property-fieldset{grid-template-columns:minmax(0,1fr)}}
+
+.generation-entry-three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.generation-entry-three h2{font-size:1.4rem}.generation-entry-three p{font-size:1rem}.agent-api-key{display:grid;gap:6px;font-size:.875rem}.agent-api-key input{font-size:1rem}@media(max-width:950px){.generation-entry-three{grid-template-columns:1fr}}
+
+.candidate-review{position:absolute;right:1rem;top:4rem;z-index:20;width:min(390px,calc(100% - 2rem));max-height:70%;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:16px;padding:1rem;box-shadow:0 8px 30px #0002}.candidate-review p{line-height:1.5}.candidate-comparison{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.candidate-comparison figure{margin:0}.candidate-comparison img{width:100%;height:120px;object-fit:contain}.candidate-comparison figcaption{font-size:.875rem}

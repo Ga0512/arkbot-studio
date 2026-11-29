@@ -1,0 +1,14 @@
+services:
+  processor:
+    build:
+      context: ..
+      dockerfile: Dockerfile.worker
+    restart: unless-stopped
+    env_file: worker.env
+    cpus: ${ARKBOT_CPUS:-8}
+    mem_limit: ${ARKBOT_MEMORY:-8g}
+    volumes:
+      - arkbot-runtime:/app/runtime
+    # No inbound ports: the processor polls the hosted queue over HTTPS.
+volumes:
+  arkbot-runtime:

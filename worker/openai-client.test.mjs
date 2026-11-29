@@ -1,0 +1,17 @@
+import assert from'node:assert/strict';import fs from'node:fs/promises';import os from'node:os';import path from'node:path';
+import{createOpenAIClient,openAstraApiSession,runApiJson,apiImageInputs}from'./openai-client.mjs';
+const job=await fs.mkdtemp(path.join(os.tmpdir(),'arkbot-api-'));await fs.writeFile(path.join(job,'source.png'),Buffer.from([137,80,78,71]));
+try{
+ await assert.rejects(()=>apiImageInputs(job,['../outside.png']));
+ const payloads=[],usage=[],replies=[{id:'r1',model:'gpt-6-astra',status:'completed',usage:{input_tokens:100,output_tokens:20},output:[{type:'reasoning',encrypted_content:'opaque-reasoning'},{type:'function_call',call_id:'c1',name:'blender_view_render',arguments:'{}'}]},{id:'r2',model:'gpt-6-astra',status:'completed',usage:{input_tokens:110,output_tokens:10},output:[{type:'message',content:[{type:'output_text',text:'Done'}]}]}];
+ const fetchImpl=async(url,options)=>{assert.equal(url,'https://api.openai.com/v1/responses');payloads.push(JSON.parse(options.body));return new Response(JSON.stringify(replies.shift()),{status:200})};
+ const calls=[];const client=await openAstraApiSession(async request=>{calls.push(request.params.tool);return{success:true,contentItems:[{type:'inputImage',imageUrl:'data:image/png;base64,aGVsbG8='}]};},{key:'test-secret',fetchImpl,onUsage:u=>usage.push(u)});
+ const started=await client.request('thread/start',{model:'gpt-6-astra',cwd:job,dynamicTools:[{name:'blender_view_render',description:'View a job image',inputSchema:{type:'object',properties:{}}}]});assert.equal(started.model,'gpt-6-astra');
+ const done=new Promise((resolve,reject)=>{client.listen(m=>{if(m.method==='turn/completed')m.params.turn.status==='completed'?resolve():reject(Error(m.params.turn.error.message))})});
+ await client.request('turn/start',{input:[{type:'text',text:'Build using only MCP'},{type:'localImage',path:path.join(job,'source.png')}]});await done;client.close();
+ assert.deepEqual(calls,['blender_view_render']);assert.equal(payloads.length,2);assert.ok(payloads.every(p=>p.store===false&&p.reasoning.effort==='high'));assert.ok(payloads[1].input.some(x=>x.type==='reasoning'&&x.encrypted_content));assert.ok(payloads[1].input.some(x=>x.type==='function_call_output'&&x.output[0].type==='input_image'));assert.equal(usage.length,2);
+ const bad=createOpenAIClient({key:'test-secret',fetchImpl:async()=>new Response(JSON.stringify({model:'gpt-6.2-astra',output:[]}))});await assert.rejects(()=>bad({model:'gpt-6-astra'}),/did not confirm/);
+ const denied=createOpenAIClient({key:'test-secret',fetchImpl:async()=>new Response('test-secret',{status:401})});await assert.rejects(()=>denied({model:'gpt-6-astra'}),e=>!e.message.includes('test-secret')&&e.publicMessage===true);
+ const result=await runApiJson({prompt:'Review',cwd:job,outputSchema:{type:'object',properties:{allow:{type:'boolean'}},required:['allow'],additionalProperties:false}},{key:'test-secret',fetchImpl:async(u,o)=>{const body=JSON.parse(o.body);assert.equal(body.text.format.type,'json_schema');return new Response(JSON.stringify({model:'gpt-6-astra',status:'completed',output:[{type:'message',content:[{type:'output_text',text:'{"allow":true}'}]}]}))}});assert.deepEqual(result,{allow:true});
+ console.log('PASS: API Astra/high, reviewed MCP function loop, rendered image outputs, encrypted reasoning continuity, job-bound inputs, private keys/errors, schema review and no model substitution. No API calls.');
+}finally{await fs.rm(job,{recursive:true,force:true})}

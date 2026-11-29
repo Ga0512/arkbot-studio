@@ -1,0 +1,6 @@
+{
+  "source": "https://raw.githubusercontent.com/mrdoob/three.js/r178/examples/jsm/exporters/PLYExporter.js",
+  "version": "r178",
+  "license": "MIT",
+  "modification": "Only the Three.js import specifier is relative, so browser and Node use the existing vendored Three.js instance."
+}

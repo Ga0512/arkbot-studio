@@ -1,0 +1,296 @@
+/* ArkBot identity. Load last so existing layout and interaction contracts remain intact. */
+:root {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size:16px; color:#1c1c1c; background:#f7f7f5;
+  --paper:#f7f7f5; --ink:#1c1c1c; --muted:#60605f; --line:#d7d7d4; --accent:#6d39ce; --green:var(--accent);
+  --arkbot-mint:#efefed; --arkbot-surface:#ffffff; --arkbot-soft:#efefed;
+}
+
+body { font-size: 16px; line-height: 1.55; }
+::selection { background: var(--arkbot-soft); color: var(--ink); }
+button, input, select, textarea { font-family: inherit; }
+button, a.button { border-radius: 26px; font-size: 14px; font-weight: 500; background: var(--green); transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+button:hover, a.button:hover { background: var(--ink); }
+button.light, .button.light { background: var(--arkbot-surface); border-color: var(--line); color: var(--ink); }
+button.ghost, .button.ghost { color: var(--ink); border-color: var(--line); }
+button.light:hover, .button.light:hover, button.ghost:hover, .button.ghost:hover { background: var(--arkbot-soft); border-color: var(--line); }
+button.accent, .button.accent { background: var(--accent); }
+button.accent:hover, .button.accent:hover { background: var(--ink); }
+button:disabled { cursor: not-allowed; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.text-link { font-size: 14px; border-color: var(--line); text-underline-offset: 4px; }
+.text-link:hover { color: var(--green); border-color: var(--green); }
+
+/* Quiet, consistent wordmark on every surface. */
+.brand { gap: 10px; font-size: 24px; font-weight: 550; letter-spacing: -1.1px; color: var(--ink); line-height: 1.1; flex-shrink: 0; }
+.brand .brand-bot { width: 34px; height: 34px; flex: 0 0 34px; overflow: visible; }
+.brand .brand-name { white-space: nowrap; letter-spacing: -.055em; }
+.brand-point { color: var(--accent); }
+.site-header { background: var(--paper); border-color: var(--line); }
+.site-nav { font-size: 14px; font-weight: 500; }
+.site-nav a:not(.button):hover { color: var(--accent); }
+.site-footer { color: var(--muted); font-size: 13px; align-items: center; }
+.site-footer .brand { font-size: 21px; color: var(--ink); }
+.site-footer .brand .brand-bot { width: 28px; height: 28px; flex-basis: 28px; }
+.tiny, .hero-note, .demo-meta p, .hero-caption span, .legal-note { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.eyebrow, .sidebar-label { color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: .13em; }
+.eyebrow:before { background: var(--accent); }
+
+/* Marketing keeps the architectural photography prominent. */
+.hero h1 { font-family: inherit; font-size: clamp(46px, 4.8vw, 76px); font-weight: 550; line-height: 1.055; letter-spacing: -.055em; }
+.hero h1 i { font-family: inherit; color: var(--accent); font-weight: 400; }
+.hero-copy > p { font-size: 17px; line-height: 1.8; color: var(--muted); max-width: 455px; }
+.hero-image { border-radius: 20px; background: var(--arkbot-soft); }
+.hero-visual:before { border-color: var(--line); border-radius: 24px; }
+.hero-caption { background: var(--arkbot-surface); border: 1px solid var(--line); border-radius: 13px; }
+.hero-caption strong, .hero-caption a { font-size: 14px; }
+.hero-caption a { color: var(--green); }
+.scene-chip { border-color: var(--line); border-radius: 8px; color: var(--ink); background: var(--arkbot-surface); font-size: 12px; }
+.live-dot { background: var(--arkbot-soft); }
+.hero-companion { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; margin: 16px 0 23px; }
+.hero-bot { --arkbot-size: 100px; display: flex; flex: 0 0 100px; margin: -10px 0 -10px -9px; }
+.hero-bot-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hero-bot-copy strong { font-size: 16px; line-height: 1.45; font-weight: 600; color: var(--ink); }
+.hero-bot-copy span { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 310px; }
+.proof-line { font-size: 14px; color: var(--muted); }
+.proof-line b { color: var(--muted); }
+.section-heading h2, .workflow h2, .use-case h3, .closing h2, .page-heading h1, .empty-card h2, .status-panel h1, .dialog-head h2, .viewer-empty strong { font-family: inherit; font-weight: 550; letter-spacing: -.045em; }
+.section-heading h2 { font-size: clamp(30px, 3.4vw, 43px); line-height: 1.15; }
+.section-heading > p, .step p, .use-case p, .faq p, .page-heading p { font-size: 16px; line-height: 1.8; color: var(--muted); }
+.demo-photo { border-radius: 16px; }
+.demo-meta h3 { font-size: 16px; font-weight: 600; }
+.demo-meta > span { font-size: 13px; color: var(--muted); }
+.demo-photo .corner { color: var(--green); background: var(--arkbot-surface); }
+.workflow { background: var(--arkbot-soft); border-block: 1px solid var(--line); }
+.workflow h2 { font-size: 34px; line-height: 1.15; }
+.step .step-num { font-size: 13px; color: var(--muted); }
+.step h3 { font-size: 16px; font-weight: 600; }
+.use-case h3 { font-size: 31px; }
+.use-case .case-number { font-size: 12px; color: var(--accent); }
+.faq summary { font-size: 16px; font-weight: 500; }
+.faq details[open] summary:after { content: '−'; }
+.closing { border-radius: 22px; background: var(--ink); }
+.closing h2 { font-size: clamp(30px, 3vw, 40px); }
+.closing p { color: #f7f7f5d1; font-size: 16px; line-height: 1.7; }
+
+/* Project cards, upload forms and generation progress. */
+.entry-heading { max-width: 1080px; margin-inline: auto; }
+.generation-entry { max-width: 1080px; margin: 0 auto 64px; padding: 0 5vw; display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+.generation-entry .form-card { margin: 0; padding: 28px; }
+.generation-entry-pro { border: 1px solid var(--line); }
+.generation-entry p { font-size: 16px; line-height: 1.75; color: var(--muted); margin: 14px 0 22px; }
+.generation-entry p.tiny { font-size: 13px; margin-bottom: 0; }
+.generation-entry-api .text-link { display: inline-block; margin-top: 20px; }
+.generation-entry .generation-companion { margin-top: 0; }
+.page-heading h1 { font-size: clamp(35px, 4vw, 48px); line-height: 1.15; }
+.project-card, .form-card, .note-card, .empty-card, .status-panel { border-radius: 18px; border-color: var(--line); }
+.project-card, .form-card, .status-panel { background: var(--arkbot-surface); }
+.project-card { transition: border-color 160ms ease, box-shadow 160ms ease; }
+.project-card:hover { border-color: var(--line); box-shadow: 0 7px 24px #1c1c1c09; }
+.project-card img, .project-placeholder { border-radius: 11px; background: var(--arkbot-soft); }
+.project-card h3 { font-size: 16px; font-weight: 600; }
+.empty-card { background: var(--arkbot-surface); border-color: var(--line); }
+.empty-card p { font-size: 16px; color: var(--muted); }
+.form-card h2, .note-card h3 { font-size: 18px; letter-spacing: -.02em; }
+.field-label, .share-grid label, .property-agency { font-size: 14px; line-height: 1.5; }
+.text-input, select, textarea, input.text-input { font-size: 16px; min-height: 44px; background: var(--arkbot-surface); border-color: var(--line); border-radius: 10px; color: var(--ink); }
+.text-input::placeholder, textarea::placeholder { color: var(--muted); }
+.text-input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.source-option { background: var(--arkbot-surface); border-color: var(--line); color: var(--ink); border-radius: 12px; font-size: 14px; }
+.source-option:hover, .source-option.active { background: var(--arkbot-soft); border-color: var(--line); color: var(--ink); }
+.source-option .symbol { color: var(--muted); }
+.upload-drop { border-radius: 14px; border-color: var(--line); background: var(--arkbot-soft); }
+.upload-drop strong { font-size: 16px; }
+.file-tile { background: var(--arkbot-soft); border-radius: 10px; }
+.file-tile select, .file-tile .reference-room { font-size: 14px; min-height: 40px; }
+.note-card { background: var(--arkbot-soft); border-color: var(--line); }
+.note-card p, .note-card li { font-size: 16px; line-height: 1.75; color: var(--muted); }
+.note-card hr { border-color: var(--line); }
+.tag { background: var(--arkbot-soft); border-color: var(--line); color: var(--ink); font-size: 12px; }
+.tag.offline { color: var(--ink); border-color: var(--line); background: var(--arkbot-soft); }
+.form-message { font-size: 14px; color: var(--muted); }
+.status-panel h1 { font-size: 32px; }
+.status-panel p { font-size: 16px; }
+.status-log { font-size: 14px; color: var(--muted); }
+.status-panel progress { height: 7px; accent-color: var(--green); }
+.generation-companion { display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 15px; margin: 0 0 22px; border-radius: 13px; background: var(--arkbot-soft); }
+.generation-bot { --arkbot-size: 64px; display: flex; flex: 0 0 64px; margin: -6px 0 -6px -6px; }
+.generation-copy { font-size: 14px; line-height: 1.6; color: var(--ink); min-width: 0; }
+.generation-copy strong { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
+.generation-copy span { display: block; }
+.spin { border-color: var(--line); border-top-color: var(--line); }
+.pro-entry, .pro-entry-local { background: var(--arkbot-soft); border-color: var(--line); border-radius: 16px; }
+.pro-entry strong { font-size: 16px; }
+.pro-entry p { font-size: 14px; color: var(--muted); }
+
+/* Studio: keep the companion contained in chat, with compact useful controls. */
+.studio-header { background: var(--arkbot-surface); border-color: var(--line); }
+.studio-header .brand { font-size: 23px; }
+.studio-header .brand .brand-bot { width: 29px; height: 29px; flex-basis: 29px; }
+.studio-title { font-size: 14px; color: var(--muted); }
+.studio-header .header-actions button { font-size: 14px; min-height: 40px; }
+.studio-sidebar { background: var(--arkbot-surface); border-color: var(--line); }
+.studio-sidebar h2 { font-size: 16px; letter-spacing: -.025em; }
+.studio-sidebar .field-label, .studio-sidebar button, .studio-sidebar select, .sidebar-row span { font-size: 14px; }
+.studio-sidebar .sidebar-label { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.studio-sidebar .tiny { font-size: 13px; color: var(--muted); }
+.studio-sidebar .reference-thumb { border-radius: 11px; }
+.sidebar-section { border-color: var(--line); }
+.studio-sidebar .sidebar-row input[type=color] { border-radius: 8px; border-color: var(--line); }
+.object-dimensions label { font-size: 12px; color: var(--muted); }
+.object-dimensions input { font-size: 14px; }
+.share-card p, .share-card button, .share-card #share-settings { font-size: 14px; }
+.studio-main { background: var(--arkbot-soft); }
+.viewer-tools button { border-radius: 8px; border-color: var(--line); background: var(--arkbot-surface); color: var(--ink); font-size: 13px; }
+.viewer-tools button:hover { background: var(--arkbot-soft); }
+.viewer-tools button.active { background: var(--green); border-color: var(--green); color: white; }
+.viewer-pill { background: var(--arkbot-surface); border-color: var(--line); font-size: 12px; color: var(--ink); border-radius: 8px; }
+.viewer-bottom span { background: var(--arkbot-surface); color: var(--muted); border-radius: 8px; font-size: 12px; }
+.studio-footnote { background: var(--paper); color: var(--muted); font-size: 12px; }
+.touch-pad button { background: var(--arkbot-surface); border-color: var(--line); border-radius: 9px; color: var(--green); }
+.property-contact, .property-contact-option { font-size: 14px; }
+.property-hint, .property-status, .property-code, .property-agent { font-size: 13px; color: var(--muted); }
+.property-field input[type=text], .property-field input[type=tel] { font-size: 16px; }
+.property-overlay:has(.property-panel:not([hidden])) { border-color: var(--line); background: var(--arkbot-surface); border-radius: 12px; }
+.share-visibility-controls { background: var(--arkbot-soft); border-color: var(--line); border-radius: 12px; }
+.share-visibility-state, .share-visibility-controls button { font-size: 14px; }
+.share-visibility-help { font-size: 13px; color: var(--muted); }
+
+/* Chat remains a tool panel, with a recognizable but unobtrusive face. */
+.agent-toggle { background: var(--green); border: 1px solid var(--line); border-radius: 13px; font-size: 14px; box-shadow: 0 5px 18px #1c1c1c21; }
+.agent-toggle-avatar { --arkbot-size: 40px; display: flex; flex: 0 0 40px; margin: -9px -2px -9px -8px; }
+.scene-agent-panel { color: var(--ink); background: var(--arkbot-surface); border-color: var(--line); border-radius: 18px; box-shadow: 0 15px 45px #1c1c1c24; }
+.agent-head { gap: 10px; border-color: var(--line); min-height: 78px; padding: 13px 15px; }
+.agent-avatar { --arkbot-size: 64px; display: flex; flex: 0 0 64px; margin: -9px -5px -9px -9px; }
+.agent-title { flex: 1; min-width: 0; }
+.agent-title strong, .agent-head strong { font-size: 18px; font-weight: 650; letter-spacing: -.035em; }
+.agent-title small, .agent-head small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.agent-head .agent-close { flex-shrink: 0; border-radius: 9px; color: var(--muted); }
+.agent-head .agent-close:hover { background: var(--arkbot-soft); }
+.agent-scope { background: var(--arkbot-soft); color: var(--muted); font-size: 13px; }
+.agent-message { background: var(--arkbot-soft); border-radius: 4px 13px 13px 13px; color: var(--ink); font-size: 14px; line-height: 1.7; }
+.agent-message.user { background: var(--arkbot-soft); color: var(--ink); border-radius: 13px 4px 13px 13px; }
+.agent-message strong { color: var(--ink); font-size: 12px; font-weight: 600; }
+.agent-message.user strong { color: var(--muted); }
+.agent-suggestions button { border-color: var(--line); color: var(--ink); background: var(--arkbot-surface); border-radius: 9px; font-size: 13px; }
+.agent-suggestions button:hover { background: var(--arkbot-soft); }
+.agent-form { border-color: var(--line); }
+.agent-form label { font-size: 14px; color: var(--ink); }
+.agent-form textarea { background: var(--arkbot-surface); border-color: var(--line); border-radius: 11px; font-size: 16px; }
+.agent-form button { font-size: 14px; min-height: 42px; border-radius: 9px; }
+.agent-status { font-size: 13px; color: var(--muted); }
+
+/* Review, minimap and dialogs share materials without changing diagram semantics. */
+.review-heading h1 { font-weight: 550; letter-spacing: -.045em; }
+.review-heading p, .review-notes { color: var(--muted); font-size: 16px; }
+.review-plan, .review-confirm { border-color: var(--line); background: var(--arkbot-surface); border-radius: 16px; }
+.review-svg { background: var(--arkbot-soft); }
+.review-plan-toolbar span, .review-confirm p, .opening-editor summary { font-size: 14px; color: var(--muted); }
+.review-option small { font-size: 14px; color: var(--muted); }
+.review-option input { accent-color: var(--green); }
+.minimap { background: var(--arkbot-surface); border-color: var(--line); box-shadow: 0 7px 25px #1c1c1c21; color: var(--ink); }
+.minimap-heading { border-color: var(--line); }
+.minimap-actions button { color: var(--ink); }
+.minimap svg { background: var(--arkbot-soft); }
+.minimap-labels { stroke: #f7f7f5d1; }
+.minimap-caption, .minimap-scale { color: var(--muted); }
+dialog { background: var(--arkbot-surface); border-color: var(--line); border-radius: 20px; }
+dialog::backdrop { background: var(--ink); }
+.dialog-head h2 { font-size: 30px; line-height: 1.2; }
+.dialog-head button { color: var(--ink); border-color: var(--line); border-radius: 9px; }
+.compare-grid h3 { font-size: 14px; }
+.compare-grid img { background: var(--arkbot-soft); border-radius: 12px; }
+.share-grid textarea { border-color: var(--line); border-radius: 10px; background: var(--arkbot-surface); font-size: 14px; }
+.share-grid .embed-height-label { font-size: 14px; }
+.viewer-help kbd { background: var(--arkbot-soft); border-color: var(--line); border-radius: 6px; }
+#toast { background: var(--green); font-size: 14px; border-radius: 12px; }
+.error-text { color: var(--ink) !important; }
+
+@media (max-width: 1100px) {
+  .hero h1 { font-size: clamp(46px, 5.4vw, 62px); }
+  .studio-header { gap: 12px; }
+  .studio-header .header-actions { flex-shrink: 0; }
+}
+
+@media (max-width: 800px) {
+  .generation-entry { grid-template-columns: minmax(0, 1fr); max-width: 650px; padding-inline: 6vw; }
+  .brand { font-size: 24px; }
+  .site-nav .button { font-size: 14px; }
+  .hero h1 { font-size: clamp(46px, 8.1vw, 65px); }
+  .hero-copy > p { font-size: 16px; }
+  .section-heading > p, .proof-line { font-size: 14px; }
+  .hero-bot { --arkbot-size: 88px; flex-basis: 88px; }
+  .hero-companion { margin-block: 17px 20px; }
+  .studio-header .brand { font-size: 21px; }
+  .studio-header .brand .brand-bot { width: 27px; height: 27px; flex-basis: 27px; }
+  .studio-header .header-actions button { font-size: 14px; padding: 9px 10px; }
+  .studio-sidebar .sidebar-actions { flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  .site-header { gap: 12px; }
+  .brand { font-size: 23px; gap: 8px; }
+  .brand .brand-bot { width: 30px; height: 30px; flex-basis: 30px; }
+  .hero h1 { font-size: clamp(41px, 11vw, 57px); letter-spacing: -.055em; }
+  .hero-image { border-radius: 16px; }
+  .hero-caption { gap: 10px; padding: 12px; }
+  .hero-caption span { font-size: 12px; }
+  .hero-caption a { font-size: 14px; }
+  .hero-note { font-size: 12px; line-height: 1.7; }
+  .hero-bot-copy strong { font-size: 16px; }
+  .hero-bot-copy span { font-size: 14px; }
+  .hero-actions { gap: 16px; }
+  .demo-meta h3 { font-size: 16px; }
+  .demo-meta p, .demo-photo .scene-chip { font-size: 13px; }
+  .source-option { font-size: 14px; padding-inline: 6px; }
+  .source-options { gap: 7px; }
+  .provider-grid { grid-template-columns: minmax(0, 1fr); }
+  .file-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .closing { border-radius: 17px; padding: 26px; }
+  .site-footer { align-items: flex-start; }
+  .studio-header { height: auto; min-height: 104px; padding: 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+  .studio-header .brand { font-size: 21px; }
+  .studio-header .brand span, .studio-header .brand .brand-name { display: inline; }
+  .studio-header .studio-title { max-width: none; width: 100%; text-align: right; font-size: 13px; }
+  .studio-header .header-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .studio-header .header-actions button, .studio-header .header-actions .button { flex: 1 1 auto; min-height: 40px; padding: 9px 10px; font-size: 14px; }
+  .studio-header .create-scene-link { display: inline-flex; }
+  .studio-shell { min-height: calc(100dvh - 104px); }
+  .studio-sidebar { grid-template-columns: minmax(0, 1fr); }
+  .studio-sidebar select { font-size: 16px; }
+  .studio-sidebar .sidebar-actions { flex-wrap: nowrap; }
+  .studio-footnote { flex-wrap: wrap; font-size: 12px; gap: 4px 12px; }
+  .viewer-tools button { font-size: 12px; padding: 8px 9px; }
+  .viewer-pill, .viewer-bottom span { font-size: 12px; }
+  .scene-agent-panel { border-radius: 16px; }
+  .agent-head { padding: 10px 12px; min-height: 72px; gap: 7px; }
+  .agent-title strong { font-size: 17px; }
+  .agent-head small { font-size: 12px; }
+  .agent-form button { font-size: 14px; padding-inline: 10px; }
+  .generation-companion { padding-inline: 12px; gap: 8px; }
+  .status-panel { padding: 24px 20px; }
+  .status-panel h1 { font-size: 29px; }
+  dialog { padding: 20px; border-radius: 17px; }
+  .dialog-head { gap: 12px; }
+  .dialog-head h2 { font-size: 26px; }
+  .share-grid textarea { font-size: 14px; }
+  .review-heading p { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .arkbot-mascot *, .loading-placeholder, .spin { animation: none !important; }
+}
+
+.studio-shell.navigation-only{grid-template-columns:minmax(0,1fr)}
+
+/* Gallery identity across creation, tours and conversation. */
+.brand-point{display:none}.brand-bot path,.arkbot-mascot__shell{fill:var(--accent)}.brand-bot rect,.arkbot-mascot__eyes rect{fill:var(--paper)}.arkbot-mascot__happy{stroke:var(--paper)}.arkbot-mascot__shadow{fill:var(--ink)}.arkbot-mascot__blocks{fill:var(--accent)}
+.site-header{max-width:1440px;margin-inline:auto;min-height:90px;height:auto;padding:23px 5%;border-bottom:0}.site-nav{gap:28px}.site-nav .button{padding:10px 18px;min-height:40px}.site-header .brand{font-size:24px}.site-nav .nav-muted{color:var(--ink)}
+button.accent,.button.accent{background:var(--accent);color:white}button.accent:hover,.button.accent:hover{background:var(--accent);filter:brightness(.94)}button:hover,a.button:hover{filter:brightness(.96)}.live-dot{background:var(--accent)}input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.source-option.active{border-color:var(--accent);background:var(--arkbot-soft)}.tag{color:var(--ink)}.tag.offline{color:var(--ink);background:var(--arkbot-soft)}.agent-toggle{border-radius:26px;background:var(--accent);border-color:var(--accent)}.agent-form button.accent{border-radius:22px}.viewer-tools button.active{background:var(--ink);border-color:var(--ink)}
+.minimap{background:#fffffff5;color:var(--ink);border-color:var(--line);box-shadow:0 8px 30px #1c1c1c17}.minimap-heading{border-color:var(--line)}.minimap-actions button{color:var(--ink)}.minimap svg{background:var(--arkbot-soft)}.minimap-floor{fill:white;stroke:var(--line)}.minimap-furniture{fill:#dededb;stroke:#8e8e8b}.minimap-walls{fill:var(--ink);stroke:var(--ink)}.minimap-windows{fill:none;stroke:var(--accent)}.minimap-dot,.minimap-arrow,.minimap-cone{fill:var(--accent)}.minimap-caption,.minimap-scale{color:var(--muted)}
+.site-footer{max-width:1240px;margin-inline:auto;border-color:var(--line);padding-inline:5%;font-size:12px}.site-footer .brand{font-size:20px}
+.spin{border-top-color:var(--accent)}.minimap-labels{fill:var(--muted);stroke:var(--arkbot-soft)}.minimap-cone{stroke:var(--accent)}.minimap-arrow{fill:none}.minimap-scale i{border-color:var(--muted)}.minimap:focus-within{outline-color:var(--accent)}
+.agent-toggle-avatar .arkbot-mascot__shell,.agent-toggle-avatar .arkbot-mascot__blocks{fill:var(--paper)}.agent-toggle-avatar .arkbot-mascot__eyes rect{fill:var(--accent)}.agent-toggle-avatar .arkbot-mascot__happy{stroke:var(--accent)}
+@media(max-width:640px){.site-header{padding:17px 6%;min-height:78px;gap:12px}.site-nav{gap:12px}.site-nav>a[href*=exemplos],.site-nav>a[href*=como-funciona]{display:none}.site-nav,.site-nav .button{font-size:12px}.site-nav .button{padding:10px 13px}.site-header .brand{font-size:22px}.brand .brand-bot{width:29px;height:29px;flex-basis:29px}.site-footer{padding-inline:6%}}

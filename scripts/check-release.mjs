@@ -1,0 +1,11 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const manifest=JSON.parse(await fs.readFile('dist/.openai/hosting.json','utf8'));
+assert.equal(manifest.r2,'BUCKET');
+const file='dist/server/index.js',source=await fs.readFile(file,'utf8');
+assert.ok(source.includes('export default'));assert.ok(!source.includes('"/preview/'),'Private preview assets must not be bundled.');
+assert.ok(source.includes('frame-ancestors'));
+for(const match of source.matchAll(/\b(?:sk-proj-|fal_sk_|whsec_)[A-Za-z0-9_-]{20,}/g))assert.fail('Credential-shaped data in production bundle.');
+const checks={hostingManifest:manifest.project_id?'connected':'generic',bundleBytes:Buffer.byteLength(source),sha256:createHash('sha256').update(source).digest('hex'),privatePreviewsExcluded:true};
+await fs.mkdir('dist/release',{recursive:true});await fs.writeFile('dist/release/checks.json',JSON.stringify(checks,null,2));
+console.log(JSON.stringify(checks));

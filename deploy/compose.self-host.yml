@@ -1,0 +1,86 @@
+name: arkbot
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile.app
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      HOST: 0.0.0.0
+      ARKBOT_DATA_DIR: /data
+      ARKBOT_PUBLIC_URL: ${ARKBOT_PUBLIC_URL:?Set ARKBOT_PUBLIC_URL in deploy/.env}
+      ARKBOT_REQUIRE_ACCOUNT: "1"
+      ARKBOT_BETA_REQUIRE_INVITE: ${ARKBOT_BETA_REQUIRE_INVITE:-1}
+      ARKBOT_BETA_USER_DAILY_LIMIT: ${ARKBOT_BETA_USER_DAILY_LIMIT:-2}
+      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in deploy/.env}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set SUPABASE_PUBLISHABLE_KEY in deploy/.env}
+      WORKER_TOKEN: ${ARKBOT_WORKER_TOKEN:?Set ARKBOT_WORKER_TOKEN in deploy/.env}
+      OWNER_TEST_TOKEN: ${OWNER_TEST_TOKEN:?Set OWNER_TEST_TOKEN in deploy/.env}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    expose:
+      - "3000"
+    volumes:
+      - arkbot-data:/data
+    networks:
+      - arkbot
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  processor:
+    build:
+      context: ..
+      dockerfile: Dockerfile.worker
+    restart: unless-stopped
+    environment:
+      ARKBOT_SITE_URL: ${ARKBOT_PUBLIC_URL:?Set ARKBOT_PUBLIC_URL in deploy/.env}
+      ARKBOT_WORKER_TOKEN: ${ARKBOT_WORKER_TOKEN:?Set ARKBOT_WORKER_TOKEN in deploy/.env}
+      ARKBOT_OPENAI_API_KEY: ${ARKBOT_OPENAI_API_KEY:-}
+      ARKBOT_PLATFORM_DAILY_LIMIT: ${ARKBOT_PLATFORM_DAILY_LIMIT:-0}
+      ARKBOT_GENERATION_TOKEN_BUDGET_USD: ${ARKBOT_GENERATION_TOKEN_BUDGET_USD:-25}
+      ARKBOT_EDIT_TOKEN_BUDGET_USD: ${ARKBOT_EDIT_TOKEN_BUDGET_USD:-5}
+      ARKBOT_PUBLIC_API: "1"
+      ARKBOT_BLENDER_ISOLATION: "1"
+    cpus: ${ARKBOT_CPUS:-4}
+    mem_limit: ${ARKBOT_MEMORY:-8g}
+    volumes:
+      - arkbot-runtime:/app/runtime
+    networks:
+      - arkbot
+    depends_on:
+      app:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      ARKBOT_DOMAIN: ${ARKBOT_DOMAIN:?Set ARKBOT_DOMAIN in deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - arkbot
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  arkbot:
+    driver: bridge
+
+volumes:
+  arkbot-data:
+  arkbot-runtime:
+  caddy-data:
+  caddy-config:

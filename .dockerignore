@@ -1,0 +1,17 @@
+.git
+.github
+.openai
+.sites-runtime
+runtime
+demo-source
+node_modules
+playwright-report
+test-results
+public/preview
+.env
+.env.*
+deploy/.env
+deploy/*.env
+*.log
+__pycache__
+*.pyc

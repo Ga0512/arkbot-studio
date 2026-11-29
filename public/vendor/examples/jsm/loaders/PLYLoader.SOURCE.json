@@ -1,0 +1,6 @@
+{
+  "source": "https://raw.githubusercontent.com/mrdoob/three.js/r178/examples/jsm/loaders/PLYLoader.js",
+  "license": "MIT",
+  "version": "r178",
+  "modification": "Only the Three.js import specifier is relative."
+}

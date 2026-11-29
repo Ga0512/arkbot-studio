@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {randomUUID,generateKeyPairSync,webcrypto} from 'node:crypto';
+import {makeApi} from './src/api.mjs';
+import {LocalBucket} from './src/local-bucket.mjs';
+import {validateScene} from './worker/scene-schema.mjs';
+import {unsealKey,processJob} from './worker/run.mjs';
+import {generateSpec} from './worker/providers.mjs';
+import {localResponseHeaders,projectSessionCookie} from './src/proxy-headers.mjs';
+import {localProHealth,proFailure} from './worker/pro-health.mjs';
+import {isProAccount} from './worker/pro-client.mjs';
+import {sharingLinks,embedCode} from './public/sharing.mjs';
+import {createWorker} from './src/worker.mjs';
+const dir=path.resolve('runtime/tests-'+randomUUID());await fs.mkdir(dir,{recursive:true});
+const bucket=new LocalBucket(dir),api=makeApi({BUCKET:bucket,WORKER_TOKEN:'test-worker',OWNER_TEST_TOKEN:'test-owner',ARKBOT_REQUIRE_ACCOUNT:'0'});
+const cookie='rs_session='+randomUUID(),stranger='rs_session='+randomUUID();
+async function request(url,method='GET',body,options={}){const headers={Cookie:options.cookie||cookie,...options.headers};if(body&&typeof body==='object'&&!ArrayBuffer.isView(body)){headers['Content-Type']='application/json';body=JSON.stringify(body);}const response=await api(new Request('https://roomstage.test'+url,{method,headers,body}));return {status:response.status,data:await response.json()};}
+try{
+  const visitLinks=sharingLinks({origin:'https://example.test',shareId:'sample-share'});assert.equal(visitLinks.url,'https://example.test/v/sample-share');assert.equal(visitLinks.embed,'https://example.test/embed/sample-share');const demoLinks=sharingLinks({origin:'https://example.test',demoId:'sample-demo'});assert.equal(demoLinks.embed,'https://example.test/embed/demo/sample-demo');
+  const htmlEmbed=embedCode({url:visitLinks.embed,title:'Sala "A" <janela>',height:480});assert.ok(htmlEmbed.includes('width="100%"'));assert.ok(htmlEmbed.includes('height="480"'));assert.ok(htmlEmbed.includes('&quot;A&quot; &lt;janela&gt;'));assert.ok(!htmlEmbed.includes('<janela>'));assert.throws(()=>embedCode({url:'javascript:alert(1)'}));assert.throws(()=>sharingLinks({origin:'https://example.test',shareId:'../private'}));
+  const testWorker=createWorker({'/index.html':{body:'<html><head></head><body>test</body></html>',type:'text/html'}});const embedResponse=await testWorker.fetch(new Request('https://example.test/embed/sample-share'),{});assert.equal(embedResponse.status,200);assert.ok(embedResponse.headers.get('Content-Security-Policy').includes('frame-ancestors *'));assert.equal(embedResponse.headers.get('X-Frame-Options'),null);const demoEmbedResponse=await testWorker.fetch(new Request('https://example.test/embed/demo/sample-demo'),{});assert.equal(demoEmbedResponse.status,200);
+  for(const planType of ['pro','prolite','promax'])assert.equal(isProAccount({type:'chatgpt',planType}),true);for(const planType of ['free','plus','unknown',null])assert.equal(isProAccount({type:'chatgpt',planType}),false);assert.equal(isProAccount({type:'apiKey',planType:'prolite'}),false);assert.equal(isProAccount(null),false);
+  assert.equal((await localProHealth(async()=>{})).available,true);const offline=await localProHealth(async()=>{throw Error('connect ECONNREFUSED 127.0.0.1:4571');});assert.equal(offline.code,'PRO_OFFLINE');assert.equal(proFailure(Error('Private Pro mode requires an existing ChatGPT Pro login in Codex.')).code,'PRO_ACCOUNT_REQUIRED');
+  let generatorCalled=false;const offlineUpdates=[];await assert.rejects(processJob({id:'offline-test-'+randomUUID(),provider:'codex-pro',lease:'test-lease',references:[]},{client:async(route,options)=>{offlineUpdates.push({route,...options.json});return {ok:true};},proCheck:async()=>offline,generator:async()=>{generatorCalled=true;}}),/connector/);assert.equal(generatorCalled,false);assert.equal(offlineUpdates.length,1);assert.equal(offlineUpdates[0].errorCode,'PRO_OFFLINE');assert.equal(offlineUpdates[0].status,'failed');
+  const multiCookies=new Headers();multiCookies.append('Set-Cookie',cookie+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000; Secure');multiCookies.append('Set-Cookie','__cf_bm=hosting-cookie; HttpOnly; Domain=chatgpt.site; Secure; Path=/');multiCookies.set('Content-Encoding','gzip');multiCookies.set('Content-Length','123');
+  const forwarded=localResponseHeaders(multiCookies);assert.deepEqual(forwarded['set-cookie'],[cookie+'; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000']);assert.equal(forwarded['content-encoding'],undefined);assert.equal(forwarded['content-length'],undefined);assert.equal(projectSessionCookie('unrelated=private; '+cookie+'; another=value'),cookie);assert.equal(projectSessionCookie('rs_session=invalid; unrelated=value'),'');
+  // Start without a hand-crafted cookie, exactly as a new browser does.
+  const freshResponse=await api(new Request('https://roomstage.test/api/config'));const issuedCookie=freshResponse.headers.getSetCookie().find(c=>c.startsWith('rs_session=')).split(';')[0];assert.ok(issuedCookie);
+  const freshProject=(await request('/api/projects','POST',{title:'Fresh browser session'},{cookie:issuedCookie})).data;assert.equal((await request('/api/projects/'+freshProject.id+'/references','POST',Buffer.from([255,216,...new Array(30).fill(0)]),{cookie:issuedCookie,headers:{'Content-Type':'image/jpeg'}})).status,201);assert.equal((await request('/api/projects/'+freshProject.id,'DELETE',null,{cookie:issuedCookie})).status,200);
+  const fixture=JSON.parse(await fs.readFile('worker/fixtures/testspec.json','utf8'));assert.equal(validateScene(fixture),fixture);assert.throws(()=>validateScene({...fixture,objects:[{...fixture.objects[0],position:[Infinity,0,0]}]}));
+  const thinRug=structuredClone(fixture);thinRug.objects.find(o=>o.type==='rug').size[1]=.005;assert.equal(validateScene(thinRug),thinRug);const separateNamespaces=structuredClone(fixture);separateNamespaces.objects[0].id=separateNamespaces.materials[0].id;assert.equal(validateScene(separateNamespaces),separateNamespaces);
+  const fakeImage=path.join(dir,'reference.jpg');await fs.writeFile(fakeImage,Buffer.from([255,216,255,217]));
+  for(const provider of ['openai','anthropic']){const result=await generateSpec({provider,model:'test-model',key:'test-secret',imagePaths:[fakeImage],fetchImpl:async(url,options)=>{assert.ok(!url.includes('test-secret'));const payload=JSON.parse(options.body);assert.equal(payload.model,'test-model');assert.ok(payload.tools[0]);return new Response(JSON.stringify(provider==='openai'?{output:[{type:'function_call',name:'create_scene',arguments:JSON.stringify(fixture)}],usage:{input_tokens:20,output_tokens:40}}:{content:[{type:'tool_use',name:'create_scene',input:fixture}],usage:{input_tokens:20,output_tokens:40}}));}});assert.equal(result.spec.title,fixture.title);assert.equal(result.usage.output_tokens,40);}
+  const p=(await request('/api/projects','POST',{title:'Private room'})).data;
+  assert.equal((await request('/api/projects/'+p.id,'GET',null,{cookie:stranger})).status,403);
+  assert.equal((await request('/api/projects/'+p.id+'/share','POST',{})).status,409);
+  assert.equal((await request('/api/projects/'+p.id+'/references','POST',Buffer.from([255,216,...new Array(30).fill(0)]),{headers:{'Content-Type':'image/jpeg'}})).status,201);
+  const worker={Authorization:'Bearer test-worker'};
+  await request('/api/worker/heartbeat','POST',{publicKey:'PUBLIC TEST KEY'},{headers:worker});
+  assert.equal((await request('/api/projects/'+p.id+'/generate','POST',{provider:'codex-pro',model:'gpt-6-astra'})).status,403);
+  const sealed={wrappedKey:'encrypted',iv:'encrypted',ciphertext:'encrypted'};
+  assert.equal((await request('/api/projects/'+p.id+'/generate','POST',{provider:'openai',model:'gpt-6-astra',keyBox:sealed})).status,202);
+  const ownerRead=(await request('/api/projects/'+p.id)).data;assert.equal(ownerRead.keyBox,undefined);
+  const claims=await Promise.all([request('/api/worker/claim','POST',{}, {headers:worker}),request('/api/worker/claim','POST',{}, {headers:worker})]);assert.equal(claims.filter(c=>c.data.job).length,1);const job=claims.find(c=>c.data.job).data.job;assert.deepEqual(job.keyBox,sealed);
+  assert.equal((await request('/api/worker/jobs/'+p.id+'/update','POST',{status:'completed'},{headers:worker})).status,409);
+  const leased={...worker,'X-Job-Lease':job.lease};await request('/api/worker/jobs/'+p.id+'/assets/model.glb','PUT',Buffer.from('glTF'),{headers:leased});
+  assert.equal((await request('/api/worker/jobs/'+p.id+'/update','POST',{status:'completed',scene:{bounds:{min:[-2,0,-4],max:[2,3,0]}}},{headers:leased})).status,200);
+  assert.equal((await bucket.get('projects/'+p.id+'.json')).json instanceof Function,true);const stored=await (await bucket.get('projects/'+p.id+'.json')).json();assert.equal(stored.keyBox,undefined);assert.equal(stored.lease,undefined);
+  assert.equal((await request('/api/projects/'+p.id+'/edits','PUT',{objects:[{name:'bad',position:[0,0,0],scale:[-1,1,1]}]})).status,400);
+  const edits={objects:[{name:'sofa',position:[0,0,-2],rotation:[0,0,0],scale:[1,1,1],visible:true,colors:[{name:'mesh',colors:['437d69']}]}]};assert.equal((await request('/api/projects/'+p.id+'/edits','PUT',edits)).status,200);
+  const share=(await request('/api/projects/'+p.id+'/share','POST',{})).data;const visitor=(await request('/api/shares/'+share.shareId,'GET',null,{cookie:stranger})).data;assert.equal(visitor.owner,false);assert.deepEqual(visitor.references,[]);assert.deepEqual(visitor.edits,edits);assert.ok(visitor.scene.glb.includes('?share='));
+  assert.equal(visitor.sharing.url,share.url);assert.equal(visitor.sharing.embed,share.embed);const assetView=await api(new Request('https://roomstage.test'+visitor.scene.glb));assert.equal(assetView.status,200);const unsharedAsset=await api(new Request('https://roomstage.test/api/projects/'+p.id+'/assets/model.glb'));assert.equal(unsharedAsset.status,403);
+  const staleShare=randomUUID();await bucket.put('shares/'+staleShare+'.json',JSON.stringify({projectId:p.id}));assert.equal((await request('/api/shares/'+staleShare)).status,404);
+  assert.equal((await request('/api/projects/'+p.id+'/edits','PUT',edits,{cookie:stranger})).status,403);
+  assert.equal((await request('/api/worker/jobs/'+p.id+'/update','POST',{status:'completed'},{headers:leased})).status,409);
+  assert.equal((await request('/api/projects/'+p.id,'DELETE',null,{cookie:stranger})).status,403);
+  assert.equal((await request('/api/projects/'+p.id,'DELETE')).status,200);assert.equal((await request('/api/shares/'+share.shareId)).status,404);
+  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});const subtle=webcrypto.subtle,aes=await subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']),iv=webcrypto.getRandomValues(new Uint8Array(12)),pub=await subtle.importKey('spki',Buffer.from(publicKey.replace(/-----[^-]+-----|\s/g,''),'base64'),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);const box={wrappedKey:Buffer.from(await subtle.encrypt({name:'RSA-OAEP'},pub,await subtle.exportKey('raw',aes))).toString('base64'),iv:Buffer.from(iv).toString('base64'),ciphertext:Buffer.from(await subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode('test-only-not-real-key'))).toString('base64')};assert.equal(unsealKey(box,privateKey),'test-only-not-real-key');
+  console.log('PASS: scene validation; private ownership; image upload; Pro restriction; atomic queue lease; key removal; edit validation; public share isolation; browser-to-worker encryption.');
+}finally{await fs.rm(dir,{recursive:true,force:true});}

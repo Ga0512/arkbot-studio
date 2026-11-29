@@ -1,0 +1,22 @@
+{
+  "name": "arkbot-studio",
+  "private": false,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "npm run test:connections && node billing.test.mjs && node billing-api.test.mjs && node landing-curation.test.mjs && node showcase-gallery.test.mjs && node demo-provenance.test.mjs && node demo-inspection.test.mjs && node accounts.test.mjs && node account-ui.test.mjs && node worker/blender-broker.test.mjs && node worker/processor-health.test.mjs && node test.mjs && node worker/review-flow.test.mjs && node layout-geometry.test.mjs && node generation-mode.test.mjs && node minimap.test.mjs && node room-lighting.test.mjs && node worker/parts-schema.test.mjs && node image-size.test.mjs && node worker/astra-mcp.test.mjs && node worker/astra-model-selection.test.mjs && node worker/visual-quality.test.mjs && node worker/native-checkpoint.test.mjs && node worker/mcp-finalize.test.mjs && node demo-publication.test.mjs && node reference-camera.test.mjs && node worker/reference-calibration.test.mjs && node worker/pro-images.test.mjs && node worker/assisted-flow.test.mjs && node worker/mcp-delivery.test.mjs && node worker/moge-cloud.test.mjs && node worker/repair-publication.test.mjs && node worker/scene-agent.test.mjs && node worker/scene-agent-mcp.test.mjs && node visit.test.mjs && node ply-export.test.mjs && node reference-ply.test.mjs && node sharing.test.mjs && node scene-revision.test.mjs && node arkbot.test.mjs && node english.test.mjs && node supabase-auth.test.mjs && node auth-ui.test.mjs && node local-startup.test.mjs && node storage-pagination.test.mjs && node candidate-review.test.mjs && node worker/api-usage.test.mjs",
+    "test:connections": "node worker/openai-client.test.mjs && node worker/blender-process.test.mjs && node worker/agent-worker.test.mjs && node funding.test.mjs && node agent-api.test.mjs",
+    "beta:manage": "node scripts/manage-beta.mjs",
+    "launch:check": "node scripts/check-launch.mjs",
+    "test:e2e": "playwright test",
+    "test:release": "node scripts/check-source.mjs && npm test && node scripts/smoke-site.test.mjs && npm run test:self-host && npm run build && node scripts/check-release.mjs",
+    "smoke": "node scripts/smoke-site.mjs",
+    "test:self-host": "node self-host-server.test.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

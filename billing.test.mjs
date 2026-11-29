@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {LocalBucket} from './src/local-bucket.mjs';
+import {BILLING_PLANS,CREDIT_RULES,creditsForUsd,grantInvoice,handleStripeEvent,maximumBudgetUsd,planEconomics,readCredits,releaseReservation,rememberCheckout,reserveCredits,settleCredits,verifyStripeSignature,createCheckout} from './src/billing.mjs';
+import {estimateGenerationBudget} from './public/generation-pricing.mjs';
+
+const tmp=await fs.mkdtemp(path.join(os.tmpdir(),'arkbot-billing-')),bucket=new LocalBucket(tmp),owner='a'.repeat(64),now=Date.now(),periodEnd=Math.floor((now+30*86400000)/1000),customer='cus_demo123',subscription='sub_demo123';
+try{
+ assert.equal(creditsForUsd(7.128384),179);assert.equal(maximumBudgetUsd(250),10);
+ assert.equal(estimateGenerationBudget({quality:'low',photoCount:1}).budgetUsd,8);
+ assert.equal(estimateGenerationBudget({quality:'low',photoCount:6,floorPlanCount:1}).budgetUsd,9.75);assert.equal(estimateGenerationBudget({quality:'low',photoCount:6,floorPlanCount:1}).credits,293);
+ assert.ok(estimateGenerationBudget({quality:'medium',photoCount:2}).budgetUsd>estimateGenerationBudget({quality:'low',photoCount:2}).budgetUsd);
+ assert.ok(estimateGenerationBudget({quality:'high',photoCount:2}).budgetUsd>estimateGenerationBudget({quality:'medium',photoCount:2}).budgetUsd);
+ assert.ok(estimateGenerationBudget({quality:'high',photoCount:5,floorPlanCount:1,roomCount:3}).budgetUsd>18);
+ for(const key of Object.keys(BILLING_PLANS))assert.ok(planEconomics(key).contributionMargin>=.75);
+ assert.equal(BILLING_PLANS.solo.amountUsd,7900);assert.equal(BILLING_PLANS.studio.amountUsd,15900);assert.equal(BILLING_PLANS.agency.amountUsd,39900);assert.ok(planEconomics('solo').contributionMargin>.75);
+ await rememberCheckout(bucket,{owner,customerId:customer,subscriptionId:subscription,planKey:'solo',eventId:'evt_checkout'});
+ const granted=await grantInvoice(bucket,{owner,customerId:customer,subscriptionId:subscription,planKey:'solo',eventId:'evt_invoice_1',periodEnd,now});assert.equal(granted.credits,400);assert.equal((await readCredits(bucket,owner,now)).credits,400);
+ const duplicate=await grantInvoice(bucket,{owner,customerId:customer,subscriptionId:subscription,planKey:'solo',eventId:'evt_invoice_1',periodEnd,now});assert.equal(duplicate.credits,400);
+ const concurrent=await Promise.allSettled([reserveCredits(bucket,{owner,id:'jobA',kind:'generation',maxUsd:9.6,now}),reserveCredits(bucket,{owner,id:'jobB',kind:'generation',maxUsd:9.6,now})]);assert.equal(concurrent.filter(x=>x.status==='fulfilled').length,1);assert.equal(concurrent.filter(x=>x.status==='rejected'&&x.reason.status===402).length,1);
+ const reserved=concurrent.find(x=>x.status==='fulfilled').value,usedId=reserved.state.reservations.jobA?'jobA':'jobB';const settled=await settleCredits(bucket,{owner,id:usedId,usage:{complete:true,estimatedTokenCostUsd:3.1},now});assert.equal(settled.creditsCharged,78);assert.equal(settled.creditsRefunded,162);assert.equal((await readCredits(bucket,owner,now)).credits,322);
+ const replay=await settleCredits(bucket,{owner,id:usedId,usage:{complete:true,estimatedTokenCostUsd:0},now});assert.equal(replay.creditsCharged,78);assert.equal((await readCredits(bucket,owner,now)).credits,322);
+ await reserveCredits(bucket,{owner,id:'unknown-job',kind:'generation',maxUsd:2,now});await assert.rejects(()=>reserveCredits(bucket,{owner,id:'unknown-job',kind:'generation',maxUsd:3,now}),e=>e.status===409);const unknown=await settleCredits(bucket,{owner,id:'unknown-job',now});assert.equal(unknown.usageKnown,false);assert.equal(unknown.creditsCharged,50);
+ await reserveCredits(bucket,{owner,id:'cancel-job',kind:'edit',maxUsd:1,now});const released=await releaseReservation(bucket,{owner,id:'cancel-job',now});assert.equal(released.creditsCharged,0);assert.equal(released.creditsRefunded,25);
+ const nextEnd=periodEnd+31*86400;await grantInvoice(bucket,{owner,customerId:customer,subscriptionId:subscription,planKey:'studio',eventId:'evt_invoice_2',periodEnd:nextEnd,now});assert.equal((await readCredits(bucket,owner,now)).credits,800);
+ const payload=JSON.stringify({id:'evt_test',type:'other',data:{object:{}}}),timestamp=Math.floor(now/1000),secret=['whsec','unit-test-signing-secret'].join('_'),key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']),digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(timestamp+'.'+payload))),sig=Array.from(digest).map(x=>x.toString(16).padStart(2,'0')).join('');assert.equal(await verifyStripeSignature(payload,`t=${timestamp},v1=${sig}`,secret,{now:timestamp}),true);assert.equal(await verifyStripeSignature(payload,`t=${timestamp},v1=${'0'.repeat(64)}`,secret,{now:timestamp}),false);assert.equal(await verifyStripeSignature(payload,`t=${timestamp-1000},v1=${sig}`,secret,{now:timestamp}),false);
+ const cancelled=await import('./src/billing.mjs').then(m=>m.updateSubscriptionStatus(bucket,{owner,subscriptionId:subscription,status:'canceled',eventId:'evt_subscription_deleted',eventCreated:200}));assert.equal(cancelled.status,'canceled');const staleInvoice=await grantInvoice(bucket,{owner,customerId:customer,subscriptionId:subscription,planKey:'studio',eventId:'evt_stale_invoice',periodEnd:nextEnd+31*86400,eventCreated:199,now});assert.equal(staleInvoice.status,'canceled');assert.equal((await readCredits(bucket,owner,now)).credits,800);
+ let sent;const checkout=await createCheckout({key:'sk_test_fake',origin:'https://arkbot.example',owner,email:'owner@example.com',planKey:'solo',returnTo:'/new?mode=platform',now,fetchImpl:async(url,options)=>{sent={url,options,form:new URLSearchParams(options.body)};return Response.json({url:'https://checkout.stripe.com/c/pay_demo'});}});assert.equal(checkout.url,'https://checkout.stripe.com/c/pay_demo');assert.equal(sent.form.get('line_items[0][price_data][currency]'),'usd');assert.equal(sent.form.get('line_items[0][price_data][unit_amount]'),'7900');assert.equal(sent.form.get('subscription_data[metadata][arkbot_owner]'),owner);assert.match(sent.form.get('success_url'),/returnTo=%2Fnew%3Fmode%3Dplatform/);assert.match(sent.options.headers['Idempotency-Key'],/^arkbot-/);
+ const forged={id:'evt_bad',type:'invoice.paid',data:{object:{}}};await assert.rejects(()=>handleStripeEvent(bucket,forged,{now}));
+ const invoiceBase={currency:'usd',amount_paid:BILLING_PLANS.solo.amountUsd,billing_reason:'subscription_create',customer,subscription,parent:{subscription_details:{metadata:{arkbot_owner:owner,arkbot_plan:'solo'},subscription}},lines:{data:[{type:'subscription',period:{end:periodEnd}}]}};
+ await assert.rejects(()=>handleStripeEvent(bucket,{id:'evt_trial_invoice',type:'invoice.paid',data:{object:{...invoiceBase,amount_paid:0}}},{now}));
+ await assert.rejects(()=>handleStripeEvent(bucket,{id:'evt_wrong_currency',type:'invoice.paid',data:{object:{...invoiceBase,currency:'brl'}}},{now}));
+ assert.equal((await readCredits(bucket,owner,now)).credits,800,'free or non-USD invoices must not grant credits');
+ console.log('PASS: tiered low/medium/high reserve math, photo/plan/room adjustments, >75% plan contribution at maximum included AI spend, atomic credit reservations, measured settlement/refunds, conservative unknown-usage charge, paid-invoice deduplication, signed webhooks and idempotent Checkout creation. No Stripe requests.');
+}finally{await fs.rm(tmp,{recursive:true,force:true});}

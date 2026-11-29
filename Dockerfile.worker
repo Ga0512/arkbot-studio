@@ -1,0 +1,22 @@
+FROM node:22-bookworm-slim
+ARG BLENDER_VERSION=4.5.9
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libice6 libglib2.0-0 libxkbcommon0 util-linux && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSLO "https://download.blender.org/release/Blender4.5/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+ && curl -fsSLo blender-checksums "https://download.blender.org/release/Blender4.5/blender-${BLENDER_VERSION}.sha256" \
+ && grep " blender-${BLENDER_VERSION}-linux-x64.tar.xz$" blender-checksums | sha256sum -c - \
+ && mkdir /opt/blender && tar -xJf "blender-${BLENDER_VERSION}-linux-x64.tar.xz" --strip-components=1 -C /opt/blender \
+ && rm "blender-${BLENDER_VERSION}-linux-x64.tar.xz" blender-checksums
+RUN /opt/blender/4.5/python/bin/python3.11 -m ensurepip \
+ && /opt/blender/4.5/python/bin/python3.11 -m pip install --no-cache-dir requests==2.32.5 Pillow==11.2.1 numpy==2.2.6 scipy==1.15.3 opencv-python-headless==4.11.0.86 \
+ && /opt/blender/4.5/python/bin/python3.11 -c "import sysconfig,pathlib,scipy,PIL,cv2; p=pathlib.Path(sysconfig.get_path('purelib')); assert str(p)=='/opt/blender/4.5/python/lib/python3.11/site-packages'; assert all((p/n).is_file() for n in ('scipy/__init__.py','PIL/__init__.py','cv2/__init__.py'))"
+WORKDIR /app
+COPY package.json ./
+COPY worker/ ./worker/
+COPY public/ ./public/
+COPY src/ ./src/
+COPY scripts/check-launch.mjs ./scripts/check-launch.mjs
+COPY scripts/processor-smoke.mjs ./scripts/processor-smoke.mjs
+ENV BLENDER_PATH=/opt/blender/blender BLENDER_MCP_ADDON=/app/worker/vendor/blender-mcp/addon.py BLENDERMCP_NO_UPDATE_CHECK=1 NODE_ENV=production ARKBOT_PUBLIC_API=1 ARKBOT_BLENDER_ISOLATION=1 ARKBOT_REFERENCE_DEPS_DIR=/opt/blender/4.5/python/lib/python3.11/site-packages
+VOLUME ["/app/runtime"]
+HEALTHCHECK --interval=30s --timeout=15s --start-period=90s --retries=3 CMD ["node", "worker/processor-health.mjs", "--public"]
+CMD ["node", "worker/run.mjs"]
