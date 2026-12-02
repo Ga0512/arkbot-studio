@@ -4,9 +4,9 @@ ArkBot turns interior photos and floor plans into interactive, editable 3D rooms
 
 ## Product demo
 
-[![Watch the Harvey Specter penthouse walkthrough](demo/harvey-penthouse-poster.jpg)](demo/harvey-penthouse.mp4)
+https://github.com/user-attachments/assets/8d3e74cf-8a60-4dd0-a47e-67f9903d357d
 
-[Watch the 51-second walkthrough](demo/harvey-penthouse.mp4) to see the 3D tour, floor plan, minimap and editable scene. This is a curated showcase scene, not a claim that a single photo can recover unseen parts of a property.
+Watch the 51-second walkthrough to see the 3D tour, floor plan, minimap and editable scene. This is a curated showcase scene, not a claim that a single photo can recover unseen parts of a property.
 
 ## Run your own instance
 
