@@ -2,6 +2,12 @@
 
 ArkBot turns interior photos and floor plans into interactive, editable 3D rooms for real estate and architecture. This repository contains the full application and Blender/MCP processor. Run it on your own VPS or use the separately operated ArkBot Cloud service.
 
+## Product demo
+
+[![Watch the Harvey Specter penthouse walkthrough](demo/harvey-penthouse-poster.jpg)](demo/harvey-penthouse.mp4)
+
+[Watch the 51-second walkthrough](demo/harvey-penthouse.mp4) to see the 3D tour, floor plan, minimap and editable scene. This is a curated showcase scene, not a claim that a single photo can recover unseen parts of a property.
+
 ## Run your own instance
 
 The simplest supported deployment is one Linux VPS with Docker Compose. It starts the web app, an isolated Blender processor, and Caddy for HTTPS. Project metadata, uploaded images, and generated files persist in a Docker volume. Google/email sign-in uses your own Supabase Auth project. Billing is optional; BYOK works without ArkBot Cloud credentials.
